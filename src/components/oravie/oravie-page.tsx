@@ -248,6 +248,9 @@ function Navigation() {
         </nav>
 
         <div className="ov-nav-right">
+          <TransitionLink href="/login" className="ov-nav-login" onClick={() => setOpen(false)}>
+            Sign in
+          </TransitionLink>
           <TransitionLink href="/appointment" className="ov-nav-cta" onClick={() => setOpen(false)}>
             <CalendarIcon />
             <span>

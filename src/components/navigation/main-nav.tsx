@@ -120,6 +120,12 @@ export function MainNav() {
           </nav>
 
           <div className="flex items-center gap-2" data-nav-item>
+            <TransitionLink
+              href="/login"
+              className="font-ui link-draw hidden py-2 pr-3 text-[0.9rem] opacity-80 transition-opacity hover:opacity-100 md:inline-block"
+            >
+              Sign in
+            </TransitionLink>
             <Button asChild size="sm" className="hidden sm:inline-flex">
               <TransitionLink href="/appointment">
                 <Roll>Book Appointment</Roll>

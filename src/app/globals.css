@@ -487,3 +487,15 @@ select:disabled,
     opacity: 1 !important;
   }
 }
+
+/* ---------- Login page scan sweep ---------- */
+@keyframes login-scan {
+  0%, 100% { top: 12%; opacity: 0.35; }
+  10%, 90% { opacity: 1; }
+  50% { top: 88%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .login-scan {
+    animation: login-scan 5.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+}

@@ -10,13 +10,15 @@ import { ScrollProgress } from "@/components/animations/scroll-progress";
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const standalone = pathname === "/";
+  // The sign-in page is a full-screen, self-contained layout: no nav, scroll bar or footer.
+  const bare = pathname === "/login" || pathname === "/login/";
 
   return (
     <>
-      {!standalone && <ScrollProgress />}
-      {!standalone && <MainNav />}
+      {!standalone && !bare && <ScrollProgress />}
+      {!standalone && !bare && <MainNav />}
       <main id="main" tabIndex={-1} className="outline-none">{children}</main>
-      <Footer light={standalone} />
+      {!bare && <Footer light={standalone} />}
     </>
   );
 }

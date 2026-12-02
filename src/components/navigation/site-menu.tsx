@@ -163,6 +163,11 @@ export function SiteMenu({ id, open, onClose, toggle, links, closeFrom, backgrou
               Book Appointment
             </TransitionLink>
           </Button>
+          <Button asChild size="lg" variant="outline" className="w-full">
+            <TransitionLink href="/login" onClick={() => onClose(false)}>
+              Patient sign in
+            </TransitionLink>
+          </Button>
           <address aria-label="Contact" className="grid gap-2 rounded-2xl border border-mist/10 bg-mist/[0.04] p-4 not-italic md:grid-cols-3 md:gap-4">
             <a href={phoneHref} className="group flex items-center gap-3 py-1">
               <ContactIcon kind="phone" />

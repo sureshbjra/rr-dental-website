@@ -1594,3 +1594,23 @@
     --stage-h: min(calc(min(100vw, 34rem) * 1.0513), calc(100svh - 15rem));
   }
 }
+
+/* Quiet "Sign in" link beside the booking button (hidden on phones — it's in the menu there). */
+.ov-nav-login {
+  font: inherit;
+  font-size: 0.9rem;
+  color: inherit;
+  opacity: 0.75;
+  padding: 0.5rem 0.75rem;
+  text-decoration: none;
+  transition: opacity 0.3s;
+}
+.ov-nav-login:hover,
+.ov-nav-login:focus-visible {
+  opacity: 1;
+}
+@media (max-width: 767px) {
+  .ov-nav-login {
+    display: none;
+  }
+}
