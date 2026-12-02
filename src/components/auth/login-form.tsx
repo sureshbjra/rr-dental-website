@@ -5,6 +5,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { ArrowLeft, ArrowRight, CircleCheck, Eye, EyeOff, LoaderCircle, Lock, Mail, Smartphone } from "lucide-react";
+import { FcGoogle } from "react-icons/fc";
+import { FaFacebook, FaInstagram } from "react-icons/fa6";
+import type { IconType } from "react-icons";
 import { Button } from "@/components/ui/button";
 import { TransitionLink } from "@/components/animations/transition-link";
 import { cn } from "@/lib/utils";
@@ -495,15 +498,21 @@ function ResetForm({ id, onSent }: { id: string; onSent: (email: string) => void
 
 /* ---------------------------------------------------------------- social sign-in */
 
-const providers = [
-  { id: "google", label: "Google" },
-  { id: "apple", label: "Apple" },
-  { id: "facebook", label: "Facebook" },
-] as const;
+const providers: { id: string; label: string; Icon: IconType; badge: string }[] = [
+  { id: "google", label: "Google", Icon: FcGoogle, badge: "bg-white" },
+  { id: "facebook", label: "Facebook", Icon: FaFacebook, badge: "bg-white text-[#1877F2]" },
+  {
+    id: "instagram",
+    label: "Instagram",
+    Icon: FaInstagram,
+    badge: "text-white [background:radial-gradient(circle_at_30%_107%,#fdf497_0%,#fdf497_5%,#fd5949_45%,#d6249f_60%,#285AEB_90%)]",
+  },
+];
 
 /**
  * "Continue with…" buttons. Demo only: a live version hands off to the provider's sign-in page (e.g.
- * through Firebase Auth or Supabase) — add each provider's official mark from its brand kit then.
+ * through Firebase Auth or Supabase). Instagram has no consumer sign-in of its own — when this goes
+ * live it should go through Meta (Facebook Login) or be removed.
  */
 function SocialLogin({ onDone }: { onDone: () => void }) {
   const [pending, setPending] = useState<string | null>(null);
@@ -523,7 +532,7 @@ function SocialLogin({ onDone }: { onDone: () => void }) {
         <span className="h-px flex-1 bg-mist/10" />
       </div>
       <div role="group" aria-label="Sign in with another account" className="mt-5 grid grid-cols-3 gap-2.5">
-        {providers.map(({ id, label }) => (
+        {providers.map(({ id, label, Icon, badge }) => (
           <button
             key={id}
             type="button"
@@ -531,9 +540,18 @@ function SocialLogin({ onDone }: { onDone: () => void }) {
             disabled={pending !== null}
             aria-busy={pending === id}
             aria-label={`Continue with ${label}`}
-            className="font-ui flex h-12 items-center justify-center gap-2 rounded-xl border border-mist/12 bg-mist/[0.04] text-sm text-mist/85 transition-[background-color,border-color,color] hover:border-mist/30 hover:bg-mist/[0.08] hover:text-mist disabled:cursor-not-allowed disabled:opacity-50 aria-busy:opacity-100"
+            className="font-ui group/social flex h-[3.25rem] items-center justify-center gap-1.5 rounded-xl border border-mist/12 bg-mist/[0.04] px-1.5 text-[0.8125rem] sm:gap-2 sm:px-2 sm:text-sm text-mist/85 transition-[background-color,border-color,color,transform] hover:-translate-y-0.5 hover:border-mist/30 hover:bg-mist/[0.08] hover:text-mist disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 aria-busy:opacity-100"
           >
-            {pending === id ? <LoaderCircle className="size-4 animate-spin text-cyan" /> : label}
+            {pending === id ? (
+              <LoaderCircle className="size-5 animate-spin text-cyan" />
+            ) : (
+              <>
+                <span aria-hidden className={cn("flex size-6 shrink-0 items-center justify-center rounded-md sm:size-7 sm:rounded-lg", badge)}>
+                  <Icon className="size-4 sm:size-[1.15rem]" />
+                </span>
+                <span className="hidden min-[380px]:inline">{label}</span>
+              </>
+            )}
           </button>
         ))}
       </div>
