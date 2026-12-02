@@ -43,6 +43,16 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           NEXT_TELEMETRY_DISABLED: "1"
 
+      # Next writes /login as login.html plus a login/ folder of data files, so GitHub Pages
+      # answers /login but 404s /login/ (it looks for login/index.html). Give every page that
+      # index.html too, so links work with or without the trailing slash.
+      - name: Serve pages with and without a trailing slash
+        run: |
+          find out -name '*.html' ! -name 'index.html' ! -name '404.html' ! -name '_not-found.html' | while read -r f; do
+            dir="${f%.html}"
+            [ -d "$dir" ] && cp "$f" "$dir/index.html"
+          done
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: out
