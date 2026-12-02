@@ -103,6 +103,7 @@ export function LoginForm() {
       <div className="mt-9">
         {view === "signin" && (
           <>
+            <SocialLogin onDone={() => setView("done")} />
             <MethodSwitch method={method} onChange={setMethod} />
             <div className="mt-7">
               {method === "email" ? (
@@ -117,7 +118,6 @@ export function LoginForm() {
                 />
               )}
             </div>
-            <SocialLogin onDone={() => setView("done")} />
           </>
         )}
         {view === "otp" && <OtpForm id={id} onDone={() => setView("done")} />}
@@ -525,13 +525,8 @@ function SocialLogin({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div className="mt-8">
-      <div className="flex items-center gap-4 text-caption text-mist/40">
-        <span className="h-px flex-1 bg-mist/10" />
-        OR CONTINUE WITH
-        <span className="h-px flex-1 bg-mist/10" />
-      </div>
-      <div role="group" aria-label="Sign in with another account" className="mt-5 grid grid-cols-3 gap-2.5">
+    <div className="mb-7">
+      <div role="group" aria-label="Sign in with another account" className="grid grid-cols-3 gap-2.5">
         {providers.map(({ id, label, Icon, badge }) => (
           <button
             key={id}
@@ -554,6 +549,11 @@ function SocialLogin({ onDone }: { onDone: () => void }) {
             )}
           </button>
         ))}
+      </div>
+      <div className="mt-7 flex items-center gap-4 text-caption text-mist/40">
+        <span className="h-px flex-1 bg-mist/10" />
+        OR USE EMAIL OR MOBILE
+        <span className="h-px flex-1 bg-mist/10" />
       </div>
     </div>
   );
