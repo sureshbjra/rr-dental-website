@@ -114,6 +114,7 @@ export function LoginForm() {
                 />
               )}
             </div>
+            <SocialLogin onDone={() => setView("done")} />
           </>
         )}
         {view === "otp" && <OtpForm id={id} onDone={() => setView("done")} />}
@@ -489,6 +490,54 @@ function ResetForm({ id, onSent }: { id: string; onSent: (email: string) => void
       </div>
       <SubmitButton loading={isSubmitting} label="Send reset link" loadingLabel="Sending…" />
     </form>
+  );
+}
+
+/* ---------------------------------------------------------------- social sign-in */
+
+const providers = [
+  { id: "google", label: "Google" },
+  { id: "apple", label: "Apple" },
+  { id: "facebook", label: "Facebook" },
+] as const;
+
+/**
+ * "Continue with…" buttons. Demo only: a live version hands off to the provider's sign-in page (e.g.
+ * through Firebase Auth or Supabase) — add each provider's official mark from its brand kit then.
+ */
+function SocialLogin({ onDone }: { onDone: () => void }) {
+  const [pending, setPending] = useState<string | null>(null);
+
+  const start = async (id: string) => {
+    setPending(id);
+    await wait(1000);
+    setPending(null);
+    onDone();
+  };
+
+  return (
+    <div className="mt-8">
+      <div className="flex items-center gap-4 text-caption text-mist/40">
+        <span className="h-px flex-1 bg-mist/10" />
+        OR CONTINUE WITH
+        <span className="h-px flex-1 bg-mist/10" />
+      </div>
+      <div role="group" aria-label="Sign in with another account" className="mt-5 grid grid-cols-3 gap-2.5">
+        {providers.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => void start(id)}
+            disabled={pending !== null}
+            aria-busy={pending === id}
+            aria-label={`Continue with ${label}`}
+            className="font-ui flex h-12 items-center justify-center gap-2 rounded-xl border border-mist/12 bg-mist/[0.04] text-sm text-mist/85 transition-[background-color,border-color,color] hover:border-mist/30 hover:bg-mist/[0.08] hover:text-mist disabled:cursor-not-allowed disabled:opacity-50 aria-busy:opacity-100"
+          >
+            {pending === id ? <LoaderCircle className="size-4 animate-spin text-cyan" /> : label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
