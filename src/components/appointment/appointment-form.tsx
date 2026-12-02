@@ -12,7 +12,6 @@ import {
   Clock3,
   LoaderCircle,
   Mail,
-  Moon,
   Phone,
   Sparkles,
   Stethoscope,
@@ -59,12 +58,23 @@ const doctorOptions: SelectOption[] = [
   { value: "No preference", label: "No preference", hint: "First available clinician", icon: <UserRound className="size-4" /> },
 ];
 
-/** Sample half-hour slots. Replace with the clinic's live calendar when a booking service is connected. */
-const SLOT_GROUPS = [
-  { label: "Morning", Icon: Sunrise, times: ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30"] },
-  { label: "Afternoon", Icon: Sun, times: ["12:00", "12:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30"] },
-  { label: "Evening", Icon: Moon, times: ["17:00", "17:30", "18:00", "18:30", "19:00"] },
-];
+/** Booking window and slot length: 10-minute slots, all before 1 PM. */
+const FIRST_HOUR = 9;
+const LAST_HOUR = 12; // the last slot starts at 12:50
+const SLOT_MINUTES = 10;
+
+/**
+ * Sample slots grouped by hour (9 AM, 10 AM, …). Replace with the clinic's live calendar when a booking
+ * service is connected.
+ */
+const SLOT_GROUPS = Array.from({ length: LAST_HOUR - FIRST_HOUR + 1 }, (_, i) => {
+  const hour = FIRST_HOUR + i;
+  return {
+    label: `${((hour + 11) % 12) + 1} ${hour < 12 ? "AM" : "PM"}`,
+    Icon: hour < 11 ? Sunrise : Sun,
+    times: Array.from({ length: 60 / SLOT_MINUTES }, (_, j) => `${String(hour).padStart(2, "0")}:${String(j * SLOT_MINUTES).padStart(2, "0")}`),
+  };
+});
 
 const DAYS_AHEAD = 14;
 
@@ -313,7 +323,7 @@ export function AppointmentForm() {
                                           <span className={cn("font-ui relative text-[0.7rem] tracking-wide uppercase", selected ? "text-cyan" : "text-navy/50")}>{d.weekday}</span>
                                           <span className={cn("font-display relative text-2xl leading-tight", selected && "text-mist")}>{d.day}</span>
                                           <span className={cn("relative text-[0.7rem]", selected ? "text-mist/60" : "text-navy/45")}>
-                                            {left === 0 ? "Full" : d.month}
+                                            {left === 0 ? "No slots" : d.month}
                                           </span>
                                           <span className="sr-only">{`${longDate(d.key)}, ${left} times available`}</span>
                                         </motion.label>
@@ -334,13 +344,14 @@ export function AppointmentForm() {
                                   transition={{ duration: 0.3 }}
                                 >
                                   <legend className={labelClass}>Times on {longDate(values.date)}</legend>
-                                  <div className="grid gap-6">
+                                  <p className="text-caption -mt-1 mb-5 text-navy/55">10-minute slots · 9:00 AM to 1:00 PM</p>
+                                  <div className="grid gap-5">
                                     {SLOT_GROUPS.map(({ label, Icon, times }) => (
                                       <div key={label}>
                                         <p className="font-ui text-caption mb-3 flex items-center gap-2 text-navy/55">
                                           <Icon className="size-4" /> {label}
                                         </p>
-                                        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-6">
+                                        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                                           {times.map((t, i) => {
                                             const off = isTaken(values.date, t) || (now ? isPast(values.date, t, now) : true);
                                             const selected = values.time === t;
