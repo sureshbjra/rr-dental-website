@@ -10,8 +10,8 @@ import { ScrollProgress } from "@/components/animations/scroll-progress";
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const standalone = pathname === "/";
-  // The sign-in page is a full-screen, self-contained layout: no nav, scroll bar or footer.
-  const bare = pathname === "/login" || pathname === "/login/";
+  // Sign-in, reset and the signed-in portal are full-screen, self-contained layouts: no nav, scroll bar or footer.
+  const bare = ["/login", "/reset-password", "/dashboard", "/admin"].some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   return (
     <>

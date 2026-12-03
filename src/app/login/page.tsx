@@ -93,7 +93,10 @@ export default function Page() {
           <a href={phoneHref} className="text-mist/65 hover:text-cyan">
             {siteConfig.phone}
           </a>{" "}
-          · Preview only — no details are sent or stored.
+          ·{" "}
+          {process.env.STATIC_EXPORT === "true"
+            ? "Preview only — sign-in runs on the live server, not this preview."
+            : "Email sign-in is live; mobile OTP and social sign-in are coming soon."}
         </p>
       </section>
     </div>

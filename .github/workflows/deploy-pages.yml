@@ -35,6 +35,15 @@ jobs:
 
       - run: npm ci
 
+      # The patient portal (/login sign-in, /dashboard, /admin, /reset-password) needs a Node server and
+      # the TiDB database, which GitHub Pages can't provide. Leave those pages out of the static site and
+      # swap the server actions for stand-ins that explain sign-in isn't available on this preview.
+      - name: Leave out the server-only patient portal
+        run: |
+          rm -f src/app/admin/page.tsx src/app/dashboard/page.tsx src/app/reset-password/page.tsx
+          cp scripts/static-export/auth-actions.ts src/app/actions/auth.ts
+          cp scripts/static-export/admin-actions.ts src/app/admin/actions.ts
+
       - name: Build static site
         run: npx next build
         env:

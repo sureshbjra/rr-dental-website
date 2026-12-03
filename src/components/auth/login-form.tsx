@@ -11,6 +11,7 @@ import type { IconType } from "react-icons";
 import { Button } from "@/components/ui/button";
 import { TransitionLink } from "@/components/animations/transition-link";
 import { cn } from "@/lib/utils";
+import { requestPasswordResetAction, signInAction } from "@/app/actions/auth";
 
 /* ---------------------------------------------------------------- schemas */
 
@@ -107,7 +108,7 @@ export function LoginForm() {
             <MethodSwitch method={method} onChange={setMethod} />
             <div className="mt-7">
               {method === "email" ? (
-                <EmailForm id={id} onForgot={() => setView("reset")} onDone={() => setView("done")} />
+                <EmailForm id={id} onForgot={() => setView("reset")} />
               ) : (
                 <PhoneForm
                   id={id}
@@ -134,7 +135,9 @@ export function LoginForm() {
           <div role="status" className="rounded-2xl border border-cyan/25 bg-cyan/[0.06] p-6">
             <CircleCheck className="size-7 text-cyan" />
             <p className="mt-4 text-sm text-mist/70">
-              Demo only — nothing was sent or checked. A live portal needs a secure sign-in service connected first.
+              {view === "reset-sent"
+                ? "If that email belongs to a patient account, a reset link has been created. It works once and expires in 60 minutes — the clinic can also share it with you."
+                : "Demo only — mobile OTP and social sign-in aren’t connected yet. Use email and password to sign in."}
             </p>
             <Button type="button" variant="outline" className="mt-6 w-full" onClick={() => setView("signin")}>
               {view === "done" ? "Sign out of preview" : "Back to sign in"}
@@ -217,8 +220,9 @@ function MethodSwitch({ method, onChange }: { method: Method; onChange: (m: Meth
 
 /* ---------------------------------------------------------------- email + password */
 
-function EmailForm({ id, onForgot, onDone }: { id: string; onForgot: () => void; onDone: () => void }) {
+function EmailForm({ id, onForgot }: { id: string; onForgot: () => void }) {
   const [show, setShow] = useState(false);
+  const [formError, setFormError] = useState<string>();
   const [caps, setCaps] = useState(false);
   const {
     register,
@@ -226,9 +230,11 @@ function EmailForm({ id, onForgot, onDone }: { id: string; onForgot: () => void;
     formState: { errors, isSubmitting },
   } = useForm<EmailValues>({ resolver: zodResolver(emailSchema), defaultValues: { email: "", password: "", remember: true } });
 
-  const submit = handleSubmit(async () => {
-    await wait(1100);
-    onDone();
+  // Checked against the users table on the server; success redirects to /dashboard or /admin.
+  const submit = handleSubmit(async (values) => {
+    setFormError(undefined);
+    const res = await signInAction(values);
+    if (res && !res.ok) setFormError(res.error);
   });
 
   return (
@@ -303,6 +309,7 @@ function EmailForm({ id, onForgot, onDone }: { id: string; onForgot: () => void;
         Keep me signed in on this device
       </label>
 
+      <FieldError id={`${id}-signin-error`} message={formError} />
       <SubmitButton loading={isSubmitting} label="Sign in" loadingLabel="Signing in…" />
     </form>
   );
@@ -464,12 +471,15 @@ function ResetForm({ id, onSent }: { id: string; onSent: (email: string) => void
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<ResetValues>({ resolver: zodResolver(resetSchema), defaultValues: { email: "" } });
 
+  // Creates a reset link in the password_resets table (shown to clinic admins on /admin).
   const submit = handleSubmit(async ({ email }) => {
-    await wait(900);
-    onSent(email);
+    const res = await requestPasswordResetAction({ email });
+    if (res.ok) onSent(email);
+    else setError("email", { message: res.error });
   });
 
   return (
